@@ -4,7 +4,7 @@ Evidence first placement eligibility decisions for Klymb Vibe Code Hackathon, Pr
 
 ## Live product
 
-The deployed application is available at the Vercel URL recorded after the production deployment. The public source repository is this repository.
+The production application is live at https://proofline-context-war.vercel.app. The public source repository is https://github.com/Swapneel-Sethi/klymb.aiXhackathon.
 
 ## What it does
 
