@@ -3,152 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a17">
-  <meta name="description" content="Proofline resolves policy versions, verifies official student records and returns the smallest evidence set for placement eligibility decisions.">
-  <title>Proofline — Evidence-first eligibility decisions</title>
+  <meta name="theme-color" content="#0d1512">
+  <meta name="description" content="Proofline checks placement eligibility and shows the minimum evidence needed to prove the answer.">
+  <title>Proofline | Placement Eligibility</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#top" aria-label="Proofline home">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span class="brand-name">proofline<span class="brand-period">.</span></span>
-        <span class="brand-divider"></span>
-        <span class="brand-context">DECISION SYSTEMS</span>
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span class="brand-name">proofline<span>.</span></span>
       </a>
-      <nav class="top-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#workbench">Workbench</a>
-        <a class="nav-link" href="#method">Method</a>
-        <a class="nav-link" href="#api">API</a>
-      </nav>
-      <div class="top-status"><span class="pulse-dot"></span><span>ENGINE ONLINE</span><span class="status-divider"></span><span class="status-mono">V1.0.0</span></div>
+      <div class="top-context">KLYMB / CONTEXT WAR</div>
+      <div class="top-status"><span class="status-dot"></span>LIVE</div>
     </header>
 
     <main id="top">
       <section class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span>KLYMB VIBE CODE HACKATHON <span class="eyebrow-slash">/</span> PROBLEM 01</div>
-          <h1>Make the decision.<br><span>Show the proof.</span></h1>
-          <p class="hero-subtitle">Placement eligibility, resolved from conflicting records. One defensible answer. No more than five citations.</p>
-        </div>
-        <div class="hero-stats" aria-label="System constraints">
-          <div class="hero-stat"><span class="stat-value">30</span><span class="stat-label">RECORDS PER CASE</span></div>
-          <div class="hero-stat"><span class="stat-value">05</span><span class="stat-label">CITATION LIMIT</span></div>
-          <div class="hero-stat"><span class="stat-value">0</span><span class="stat-label">UNVERIFIED CLAIMS</span></div>
-        </div>
+        <div class="hero-kicker">PLACEMENT ELIGIBILITY</div>
+        <h1>Does this student qualify?</h1>
+        <p>Give Proofline the decision question and the records. It checks the active requirement, verifies the facts, and gives you one answer with the smallest proof.</p>
       </section>
 
-      <section class="workbench" id="workbench">
-        <div class="section-heading">
-          <div><span class="section-kicker">01 / LIVE WORKSPACE</span><h2>Eligibility workbench</h2></div>
-          <div class="workspace-meta"><span class="meta-chip"><span class="tiny-dot green"></span>DETERMINISTIC</span><span class="meta-chip">NO EXTERNAL MODEL</span></div>
+      <section class="workspace" aria-label="Eligibility checker">
+        <div class="demo-row">
+          <div>
+            <span class="label">TRY A CASE</span>
+            <span class="demo-help">Five built in cases show how the decision changes when the evidence changes.</span>
+          </div>
+          <div class="demo-buttons" id="case-picker">
+            <button class="demo-button active" data-case="eligible">01 Pass</button>
+            <button class="demo-button" data-case="ineligible">02 Fail</button>
+            <button class="demo-button" data-case="missing">03 Missing proof</button>
+            <button class="demo-button" data-case="corrected">04 Corrected</button>
+            <button class="demo-button" data-case="conflict">05 Conflict</button>
+          </div>
         </div>
 
-        <div class="workspace-grid">
-          <section class="panel input-panel" aria-labelledby="input-heading">
-            <div class="panel-head">
-              <div><div class="panel-overline">CASE FILE <span class="panel-slash">/</span> INPUT</div><h3 id="input-heading">Evidence packet</h3></div>
-              <span class="case-id" id="case-id">CTX-001</span>
+        <div class="main-card">
+          <section class="input-side">
+            <div class="card-kicker">INPUT</div>
+            <h2>Question</h2>
+            <label class="sr-only" for="question-input">Decision question</label>
+            <textarea id="question-input" rows="3" spellcheck="false">Does Asha Rao qualify for the Nexa placement drive?</textarea>
+
+            <div class="records-summary">
+              <div>
+                <span class="records-count" id="doc-count">30</span>
+                <span class="records-title">records loaded</span>
+              </div>
+              <button class="secondary-button" id="toggle-docs" type="button">View records</button>
             </div>
 
-            <div class="case-picker-label">LOAD A TEST CASE <span>5 SCENARIOS</span></div>
-            <div class="case-picker" id="case-picker">
-              <button class="case-option selected" data-case="eligible"><span class="case-option-index">01</span><span><strong>Clean pass</strong><small>All requirements met</small></span><span class="case-option-arrow">↗</span></button>
-              <button class="case-option" data-case="ineligible"><span class="case-option-index">02</span><span><strong>Hard fail</strong><small>One proven disqualifier</small></span><span class="case-option-arrow">↗</span></button>
-              <button class="case-option" data-case="missing"><span class="case-option-index">03</span><span><strong>Missing proof</strong><small>Claim is not a record</small></span><span class="case-option-arrow">↗</span></button>
-              <button class="case-option" data-case="corrected"><span class="case-option-index">04</span><span><strong>Record corrected</strong><small>Correction supersedes old data</small></span><span class="case-option-arrow">↗</span></button>
-              <button class="case-option" data-case="conflict"><span class="case-option-index">05</span><span><strong>Authority conflict</strong><small>Two official records disagree</small></span><span class="case-option-arrow">↗</span></button>
-            </div>
-
-            <div class="question-block">
-              <label for="question-input">DECISION QUESTION</label>
-              <textarea id="question-input" rows="2" spellcheck="false">Does Asha Rao qualify for the Nexa placement drive?</textarea>
-            </div>
-
-            <div class="packet-heading"><div><span class="panel-overline">SOURCE MATERIAL</span><h4>Document packet <span class="count-pill" id="doc-count">30</span></h4></div><button class="text-button" id="toggle-docs">SHOW ALL <span>↗</span></button></div>
-            <div class="doc-search"><span class="search-icon">⌕</span><input id="doc-search" type="search" placeholder="Filter by ID, source or content"><kbd>/</kbd></div>
-            <div class="document-list" id="document-list" aria-live="polite"></div>
-            <div class="packet-foot"><span><span class="tiny-dot green"></span> OFFICIAL SOURCES PRIORITIZED</span><span id="visible-count">SHOWING 8 OF 30</span></div>
-
-            <details class="json-editor-wrap" id="json-editor-wrap">
-              <summary><span>ADVANCED INPUT</span><span>Edit raw JSON packet <b>＋</b></span></summary>
-              <div class="json-editor-note">Paste a custom case using <code>case_id</code>, <code>question</code> and <code>documents</code>. Every document needs a unique ID.</div>
-              <textarea id="json-editor" spellcheck="false" aria-label="Raw JSON case input"></textarea>
-              <button class="small-button" id="apply-json">APPLY JSON PACKET</button>
+            <details class="records-panel" id="records-panel">
+              <summary>Evidence packet <span id="visible-count">30 records</span></summary>
+              <div class="record-search">
+                <input id="doc-search" type="search" placeholder="Search records" aria-label="Search records">
+              </div>
+              <div class="record-list" id="document-list"></div>
             </details>
+
+            <button class="run-button" id="run-button" type="button">
+              <span>CHECK ELIGIBILITY</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <div class="run-note"><span class="status-dot"></span><span>Checks the server API and verifies the result.</span></div>
           </section>
 
-          <section class="panel output-panel" aria-labelledby="output-heading">
-            <div class="panel-head output-panel-head">
-              <div><div class="panel-overline">CASE FILE <span class="panel-slash">/</span> RESULT</div><h3 id="output-heading">Decision report</h3></div>
-              <div class="api-indicator" id="api-indicator"><span class="tiny-dot green"></span><span>API READY</span></div>
+          <section class="result-side" aria-live="polite">
+            <div class="card-kicker">ANSWER</div>
+            <div class="answer-block">
+              <div class="answer-word eligible" id="decision-word">YES</div>
+              <div class="answer-label" id="decision-label">ELIGIBLE</div>
+              <p id="decision-summary">Asha Rao satisfies every recognized requirement in the active policy.</p>
             </div>
 
-            <div class="decision-card" id="decision-card">
-              <div class="decision-topline"><span>FINAL DETERMINATION</span><span class="decision-stamp" id="decision-stamp">PROOFLINE / 001</span></div>
-              <div class="decision-main"><div><div class="decision-word eligible" id="decision-word">ELIGIBLE</div><p class="decision-summary" id="decision-summary">Every recognized requirement in the active policy is satisfied by authoritative student records.</p></div><div class="decision-symbol" id="decision-symbol">✓</div></div>
-              <div class="decision-footer"><span id="decision-target">CANDIDATE · ASHA RAO</span><span id="decision-confidence">2 / 2 REQUIREMENTS PROVED</span></div>
+            <div class="why-block">
+              <div class="section-title">Why</div>
+              <ul class="reason-list" id="reason-list"></ul>
             </div>
 
-            <div class="result-section evidence-section">
-              <div class="result-section-head"><div><span class="panel-overline">02 / CITATION SET</span><h4>Minimum evidence <span class="count-pill lime" id="evidence-count">03</span></h4></div><span class="limit-label">MAX 05 RECORDS</span></div>
-              <div class="evidence-list" id="evidence-list"></div>
-              <div class="evidence-foot"><span>ONLY RECORDS THAT CHANGE THE DECISION</span><span id="evidence-ratio">3 DISTINCT IDS</span></div>
+            <div class="proof-block">
+              <div class="proof-head">
+                <div>
+                  <div class="section-title">Proof</div>
+                  <div class="proof-subtitle">Only the records needed to support the answer</div>
+                </div>
+                <span class="proof-limit">MAX 5</span>
+              </div>
+              <div class="proof-list" id="evidence-list"></div>
             </div>
-
-            <div class="result-section checks-section">
-              <div class="result-section-head"><div><span class="panel-overline">03 / REQUIREMENT AUDIT</span><h4>Constraint checks</h4></div><span class="audit-label">TRACEABLE</span></div>
-              <div class="check-list" id="check-list"></div>
-            </div>
-
-            <div class="result-bottom-grid">
-              <div class="result-mini-card"><div class="mini-card-label">RECORDS REVIEWED</div><div class="mini-card-value" id="reviewed-count">30<span> / 30</span></div><div class="mini-card-note">Full packet scanned</div></div>
-              <div class="result-mini-card"><div class="mini-card-label">RECORDS EXCLUDED</div><div class="mini-card-value" id="excluded-count">15</div><div class="mini-card-note">Drafts, claims, irrelevant</div></div>
-            </div>
-
-            <details class="excluded-details"><summary><span>RECORDS NOT USED IN THE PROOF</span><span id="excluded-summary-count">15 RECORDS <b>＋</b></span></summary><div class="excluded-list" id="excluded-list"></div></details>
-
-            <div class="json-output">
-              <div class="json-output-head"><div><span class="panel-overline">04 / MACHINE OUTPUT</span><h4>API response</h4></div><button class="copy-button" id="copy-output">COPY JSON <span>↗</span></button></div>
-              <pre id="json-result">{
-  "decision": "eligible",
-  "evidence": ["D1", "D3", "D5"]
-}</pre>
-            </div>
-
-            <div class="run-row"><div class="run-caption"><span class="tiny-dot green"></span><span>POST /api/context-war</span></div><button class="run-button" id="run-button"><span>RUN EVALUATION</span><span class="run-arrow">↗</span></button></div>
           </section>
         </div>
-      </section>
 
-      <section class="method-section" id="method">
-        <div class="method-intro"><span class="section-kicker">02 / REASONING PROTOCOL</span><h2>Authority before persuasion.<br><span>Evidence before certainty.</span></h2><p>Proofline does not count documents. It resolves which records still have authority, tests the active rule and returns only the evidence needed to defend the result.</p></div>
-        <div class="method-steps">
-          <article class="method-step"><span class="step-number">01</span><div class="step-icon">↻</div><h3>Resolve versions</h3><p>Final policy replaces draft. Explicit official corrections replace the earlier record.</p><span class="step-tag">VERSION CONTROL</span></article>
-          <article class="method-step"><span class="step-number">02</span><div class="step-icon">⌁</div><h3>Rank authority</h3><p>Verified institutional records outrank student messages, forwarded claims and hearsay.</p><span class="step-tag">SOURCE TRUST</span></article>
-          <article class="method-step"><span class="step-number">03</span><div class="step-icon">⊞</div><h3>Test constraints</h3><p>Every active requirement is checked. A proven disqualifier is decisive; missing or conflicting facts stay unresolved.</p><span class="step-tag">RULE EVALUATION</span></article>
-          <article class="method-step"><span class="step-number">04</span><div class="step-icon">⌗</div><h3>Minimize proof</h3><p>Return the smallest set of distinct records that supports the decision, never more than five.</p><span class="step-tag">EVIDENCE OPTIMIZATION</span></article>
+        <div class="flow-section">
+          <div class="flow-title">How it works</div>
+          <div class="flow">
+            <div class="flow-step">
+              <span class="flow-number">01</span>
+              <strong>Question + records</strong>
+              <small>Read the complete packet</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span class="flow-number">02</span>
+              <strong>Verify the facts</strong>
+              <small>Use the current authoritative records</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span class="flow-number">03</span>
+              <strong>Check the rule</strong>
+              <small>Test every required condition</small>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step final">
+              <span class="flow-number">04</span>
+              <strong>Answer + proof</strong>
+              <small>YES, NO, or CANNOT DETERMINE</small>
+            </div>
+          </div>
         </div>
-      </section>
-
-      <section class="api-section" id="api">
-        <div class="api-copy"><span class="section-kicker">03 / INTEGRATION</span><h2>One endpoint.<br>Auditable output.</h2><p>Send a case ID, question and the complete document packet. The API returns only the decision and its evidence IDs.</p><div class="api-spec"><span class="method-pill">POST</span><code>/api/context-war</code><span class="api-live"><span class="tiny-dot green"></span> LIVE</span></div></div>
-        <div class="api-code-card"><div class="code-card-top"><span>REQUEST / JSON</span><span>APPLICATION / JSON</span></div><pre><span class="code-purple">{
-  "case_id"</span>: <span class="code-green">"CTX-001"</span>,
-  <span class="code-purple">"question"</span>: <span class="code-green">"Does Asha Rao qualify for the Nexa drive?"</span>,
-  <span class="code-purple">"documents"</span>: [
-    { <span class="code-purple">"id"</span>: <span class="code-green">"D1"</span>, <span class="code-purple">"type"</span>: <span class="code-green">"placement_policy"</span>, <span class="code-purple">"content"</span>: <span class="code-green">"..."</span> }
-  ]
-}</pre><div class="code-response"><span>RESPONSE</span><pre>{ <span class="code-purple">"decision"</span>: <span class="code-green">"eligible"</span>, <span class="code-purple">"evidence"</span>: [<span class="code-green">"D1"</span>, <span class="code-green">"D3"</span>, <span class="code-green">"D5"</span>] }</pre></div></div>
       </section>
     </main>
 
-    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-name">proofline<span class="brand-period">.</span></span></a><span>BUILT FOR KLYMB VIBE CODE HACKATHON · PROBLEM 01</span><span class="footer-right">DECISIONS WITH RECEIPTS <span>↗</span></span></footer>
+    <footer>
+      <span>PROOFLINE</span>
+      <span>BUILT FOR KLYMB VIBE CODE HACKATHON / PROBLEM 01</span>
+      <span>30 RECORDS / 5 CITATIONS MAX</span>
+    </footer>
   </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/engine.js"></script>
   <script src="/demo-cases.js"></script>
