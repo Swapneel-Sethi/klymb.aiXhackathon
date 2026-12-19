@@ -272,6 +272,17 @@
     return null;
   }
 
+  function mentionsCriterion(doc, key) {
+    const text = norm(bodyOf(doc));
+    const patterns = {
+      cgpa: /\bcgpa\b|grade point average|\bgpa\b/,
+      active_backlogs: /backlog/,
+      branch: /\bbranch\b|department|programme|program/,
+      graduation_year: /graduat|batch year/
+    };
+    return Boolean(patterns[key] && patterns[key].test(text));
+  }
+
   function chooseEvidence(items, fallbackIds = []) {
     const ids = [];
     for (const item of [...items, ...fallbackIds.map(id => ({ id }))]) {
@@ -348,7 +359,13 @@
       } else {
         for (const check of checks) {
           if (check.status === "conflict") candidateIds.push(check.policyId, ...(check.evidence || []));
-          else if (check.status === "missing") candidateIds.push(check.policyId);
+          else if (check.status === "missing") {
+            candidateIds.push(check.policyId);
+            if (!ambiguousCandidate) {
+              const relatedClaims = documents.filter(doc => !isOfficial(doc) && !isPolicy(doc) && matchesTarget(doc, target) && mentionsCriterion(doc, check.key)).map(idOf);
+              candidateIds.push(...relatedClaims);
+            }
+          }
         }
       }
       if (!candidateIds.length) {
