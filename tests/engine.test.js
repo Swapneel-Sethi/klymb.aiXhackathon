@@ -162,3 +162,63 @@ test("a draft policy cannot supersede the active final policy", () => {
   assert.equal(result.decision, "eligible");
   assert.deepEqual(result.evidence, ["FINAL", "T", "B"]);
 });
+
+
+test("official Klymb sample works with only id and text fields", () => {
+  const documents = [
+    { id: "D1", text: "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { id: "D2", text: "Nexa drive policy (draft): CGPA of at least 7.5." },
+    { id: "D3", text: "Official transcript, Asha: CGPA 7.2." },
+    { id: "D4", text: "Message from a senior: Nexa now needs a CGPA of 8.0." },
+    { id: "D5", text: "Exam cell record, Asha: no active backlogs." }
+  ];
+  const result = evaluate({
+    case_id: "CW-001",
+    question: "Does Asha qualify for the Nexa drive?",
+    documents
+  });
+  assert.equal(result.decision, "eligible");
+  assert.deepEqual(result.evidence, ["D1", "D3", "D5"]);
+});
+
+test("missing proof cites the policy and a record showing the gap", () => {
+  const documents = [
+    { id: "P", text: "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { id: "T", text: "Official transcript, Asha: CGPA 7.2." },
+    { id: "R", text: "Asha's backlog result is still pending." }
+  ];
+  const result = evaluate({
+    question: "Does Asha qualify for the Nexa drive?",
+    documents
+  });
+  assert.equal(result.decision, "insufficient_info");
+  assert.deepEqual(result.evidence, ["P", "R"]);
+});
+
+test("missing proof with no mention cites the policy alone", () => {
+  const documents = [
+    { id: "P", text: "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { id: "T", text: "Official transcript, Asha: CGPA 7.2." }
+  ];
+  const result = evaluate({
+    question: "Does Asha qualify for the Nexa drive?",
+    documents
+  });
+  assert.equal(result.decision, "insufficient_info");
+  assert.deepEqual(result.evidence, ["P"]);
+});
+
+test("conflicting official records cite the final policy and both conflicting records", () => {
+  const documents = [
+    { id: "P", text: "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { id: "A", text: "Official transcript, Asha: CGPA 7.2." },
+    { id: "B", text: "Official academic audit, Asha: CGPA 6.8." },
+    { id: "R", text: "Asha interview is scheduled for Monday." }
+  ];
+  const result = evaluate({
+    question: "Does Asha qualify for the Nexa drive?",
+    documents
+  });
+  assert.equal(result.decision, "insufficient_info");
+  assert.deepEqual(result.evidence, ["P", "A", "B"]);
+});
