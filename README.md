@@ -21,6 +21,18 @@ The response contract is intentionally strict:
 
 The only decision values are `eligible`, `ineligible`, and `insufficient_info`. Evidence IDs are distinct, must exist in the supplied packet, and are limited to five.
 
+## Product flow
+
+The live interface is intentionally reduced to the judge mental model:
+
+1. Ask the eligibility question.
+2. Load the record packet.
+3. Check eligibility.
+4. Show YES, NO, or CANNOT DETERMINE.
+5. Show the supporting facts and the minimum evidence IDs.
+
+The five demo cases are available as one click examples. The full record packet is available only when a judge wants to inspect it. Implementation details and API machinery stay out of the main decision path.
+
 ## Why this approach
 
 The task is an evidence selection problem, not a persuasive writing problem. A deterministic engine is used so that identical packets produce identical decisions, unsupported claims cannot override verified records, and judges can inspect every rule. The runtime does not call an external language model or depend on an API key.
