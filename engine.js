@@ -20,7 +20,12 @@
     doc.content, doc.text, doc.body, doc.description, doc.summary, doc.statement,
     doc.details, doc.value, doc.record, doc.title, doc.name
   ].filter(Boolean).join(". "));
-  const metaOf = doc => [doc.type, doc.kind, doc.category, doc.document_type, doc.record_type, doc.source_type, doc.title, doc.source, doc.authority, doc.authority_level, doc.status, doc.document_status, doc.approval_status, doc.version, doc.verification].map(norm).join(" ");
+  const metaOf = doc => [
+    doc.type, doc.kind, doc.category, doc.document_type, doc.record_type, doc.source_type,
+    doc.title, doc.source, doc.authority, doc.authority_level, doc.status,
+    doc.document_status, doc.approval_status, doc.version, doc.verification,
+    bodyOf(doc)
+  ].map(norm).join(" ");
 
   function targetFromQuestion(question) {
     const q = clean(question);
@@ -42,8 +47,8 @@
     const title = norm(doc.title);
     const text = norm(bodyOf(doc));
     if (/policy|eligibility_criteria|drive_criteria|placement_criteria|requirement_sheet|^eligibility$/.test(typeMeta)) return true;
-    if (/\b(?:eligibility policy|placement policy|drive criteria|placement criteria|eligibility criteria|placement requirements|drive requirements)\b/.test(title)) return true;
-    return /\b(?:requires?|requirements?|eligibility criteria|minimum cgpa|cgpa threshold|must meet the following|candidates must have)\b/.test(text);
+    if (/\b(?:eligibility policy|placement policy|drive policy|campus drive policy|drive criteria|placement criteria|eligibility criteria|placement requirements|drive requirements)\b/.test(title)) return true;
+    return /\b(?:requires?|requirements?|\bdrive policy\b|\bfinal policy\b|\bdraft policy\b|eligibility criteria|minimum cgpa|cgpa threshold|must meet the following|candidates must have)\b/.test(text);
   }
 
   function isDraft(doc) {
