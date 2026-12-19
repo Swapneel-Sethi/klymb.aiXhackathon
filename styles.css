@@ -330,7 +330,7 @@ button{cursor:pointer}
 }
 .answer-word.eligible{color:var(--green)}
 .answer-word.ineligible{color:var(--red)}
-.answer-word.insufficient_info{color:var(--amber)}
+.answer-word.insufficient_info{color:var(--amber);font-size:clamp(42px,5.5vw,64px);letter-spacing:-3px}
 .answer-label{
   margin-top:10px;
   font-size:11px;
