@@ -59,6 +59,7 @@ test("unknown or duplicate evidence IDs are never emitted", () => {
   assert.ok(result.evidence.every(id => ids.has(id)));
 });
 
+
 test("structured branch and graduation constraints are evaluated", () => {
   const docs = [
     { id: "P", type: "placement_policy", status: "final", official: true, company: "Nexa", criteria: { min_cgpa: 7, max_active_backlogs: 0, allowed_branches: ["CSE"], graduation_years: [2027] } },
@@ -148,6 +149,7 @@ test("a lower authority correction does not override a higher authority transcri
   assert.equal(result.decision, "ineligible");
   assert.deepEqual(result.evidence, ["P", "T"]);
 });
+
 
 test("a draft policy cannot supersede the active final policy", () => {
   const docs = [
