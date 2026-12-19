@@ -49,3 +49,14 @@ All demo names, employers, policies and student records are fictional and create
 ## Known boundaries
 
 The parser is deliberately conservative and supports minimum CGPA, active backlog limits, allowed branches and graduation year in structured fields and common plain language forms. Unrecognized or ambiguous criteria are not fabricated. They produce `insufficient_info` rather than a confident guess.
+
+
+## 6. Product simplification after review
+
+Prompt: Rework the live interface so a judge understands the product immediately from the same mental model as the problem statement: question and records in, eligibility answer out, with supporting facts and a small evidence set.
+
+Decision: Remove the large workbench, methodology section, API documentation, raw JSON editor and diagnostic panels from the primary interface. Keep the five demo cases, but make them one click examples. Make the main screen show only the question, record count, CHECK ELIGIBILITY action, answer, reasons and proof.
+
+Result: The live product now follows one visible flow: Question + records -> Verify facts -> Check the rule -> Answer + proof. The engine and API contract were preserved unchanged.
+
+Rationale: The hackathon judges score the live product for coherent product judgment and polish as well as correctness. The internal reasoning is necessary for correctness, but forcing a judge to understand the internal machinery before seeing the answer is poor product design.
