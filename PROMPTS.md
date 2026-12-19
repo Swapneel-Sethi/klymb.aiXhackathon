@@ -34,7 +34,7 @@ Result: Added twenty Node built in tests. The first run exposed a missing defaul
 
 Prompt: Review the engine against the stated judging rules. Check that irrelevant facts are not cited, unverified claims cannot fill missing official facts, corrections remove the earlier record, conflicts are not silently resolved by arbitrary document order, and unrelated placement policies do not contaminate the requested drive.
 
-Changes: Added question based policy relevance filtering, explicit correction references, equal authority conflict handling, candidate identity checks, draft policy supersession guards, evidence minimization for insufficient information, and a five citation feasibility guard.
+Changes: Added question based policy relevance filtering, explicit correction references, equal authority conflict handling, candidate identity checks, draft policy supersession guards, evidence minimization for insufficient information, citation of related requester claims only to demonstrate missing official proof, and a five citation feasibility guard.
 
 ### 5. Verification
 
