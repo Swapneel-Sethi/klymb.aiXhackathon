@@ -9,8 +9,8 @@ module.exports = function handler(req, res) {
       name: "Proofline Context War API",
       method: "POST",
       path: "/api/context-war",
-      input: { case_id: "string", question: "string", documents: "array of records with unique id fields" },
-      output: { decision: "eligible | ineligible | insufficient_info", evidence: "one to five distinct document IDs" }
+      input: { case_id: "string", question: "string", documents: "array of records with id and text" },
+      output: { case_id: "string", decision: "eligible | ineligible | insufficient_info", evidence: "one to five distinct document IDs" }
     });
   }
   if (req.method !== "POST") {
@@ -33,7 +33,11 @@ module.exports = function handler(req, res) {
       return res.status(400).json({ error: "Every document must have a unique, non-empty ID." });
     }
     const result = evaluate({ case_id: body.case_id ?? body.caseId ?? "", question, documents });
-    return res.status(200).json({ decision: result.decision, evidence: result.evidence });
+    return res.status(200).json({
+      case_id: result.case_id,
+      decision: result.decision,
+      evidence: result.evidence
+    });
   } catch (error) {
     return res.status(500).json({ error: "The case could not be evaluated safely." });
   }
