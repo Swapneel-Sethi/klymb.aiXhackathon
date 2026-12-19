@@ -20,12 +20,27 @@ test("GET exposes the API contract", () => {
   assert.equal(result.payload.path, "/api/context-war");
 });
 
-test("POST returns exactly the required decision and evidence fields", () => {
-  const sample = getDemoCase("eligible");
-  const result = invoke({ method: "POST", body: { case_id: sample.case_id, question: sample.question, documents: sample.documents } });
+test("POST returns the sample compatible case ID, decision and evidence", () => {
+  const result = invoke({
+    method: "POST",
+    body: {
+      case_id: "CW-001",
+      question: "Does Asha qualify for the Nexa drive?",
+      documents: [
+        { id: "D1", text: "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+        { id: "D2", text: "Nexa drive policy (draft): CGPA of at least 7.5." },
+        { id: "D3", text: "Official transcript, Asha: CGPA 7.2." },
+        { id: "D4", text: "Message from a senior: Nexa now needs a CGPA of 8.0." },
+        { id: "D5", text: "Exam cell record, Asha: no active backlogs." }
+      ]
+    }
+  });
   assert.equal(result.statusCode, 200);
-  assert.deepEqual(result.payload, { decision: "eligible", evidence: ["D1", "D3", "D5"] });
-  assert.deepEqual(Object.keys(result.payload).sort(), ["decision", "evidence"]);
+  assert.deepEqual(result.payload, {
+    case_id: "CW-001",
+    decision: "eligible",
+    evidence: ["D1", "D3", "D5"]
+  });
 });
 
 test("POST rejects duplicate document IDs", () => {
