@@ -60,3 +60,20 @@ Decision: Remove the large workbench, methodology section, API documentation, ra
 Result: The live product now follows one visible flow: Question + records -> Verify facts -> Check the rule -> Answer + proof. The engine and API contract were preserved unchanged.
 
 Rationale: The hackathon judges score the live product for coherent product judgment and polish as well as correctness. The internal reasoning is necessary for correctness, but forcing a judge to understand the internal machinery before seeing the answer is poor product design.
+
+
+## 7. Contract alignment after official clarification
+
+Prompt: Compare the implementation against the newly published Klymb Problem 1 sample request, sample reply and evidence rules. Treat the published `{id, text}` document shape as authoritative and verify all insufficient information evidence cases.
+
+Finding: The first implementation accepted richer internal document metadata, but the published qualifying interface may provide only `id` and `text`. The parser therefore needed to infer final policies and official records directly from document text. This was a correctness issue, not a cosmetic change.
+
+Changes: Text is now included in authority inference. Final policy wording, official transcript wording, exam cell wording and other institutional markers can establish authority from text alone. Missing evidence can cite a relevant record that shows the gap, such as a pending result. If no packet record mentions the missing criterion, the policy alone is returned. Equal authority conflicts cite the policy plus both conflicting records.
+
+Verification targets added:
+* Published five record Nexa sample: `eligible` with D1, D3, D5.
+* Missing fact with a pending record: policy plus the gap record.
+* Missing fact with no related record: policy only.
+* Equal authority conflict: policy plus both conflicting records.
+
+The API documentation and response shape were also aligned to the published sample while preserving the decision and evidence fields used for scoring.
