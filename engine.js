@@ -148,3 +148,258 @@
         if (match) add("active_backlogs", "max", Number(match[1]));
       }
     }
+
+    const allowedBranches = first(structured.allowed_branches, structured.allowedBranches, structured.branches, doc.allowed_branches, doc.allowedBranches);
+    if (allowedBranches !== undefined) add("branch", "in", asArray(allowedBranches).map(norm));
+    if (!out.some(item => item.key === "branch")) {
+      const match = text.match(/\b(?:eligible|permitted|allowed)\s+branches?\s*(?:are|include|:|=)\s*([^.;\n]+)/i);
+      if (match) add("branch", "in", match[1].split(/,|\bor\b/i).map(norm).filter(Boolean));
+    }
+
+    const allowedYears = first(structured.graduation_years, structured.allowed_graduation_years, structured.graduation_year, structured.graduationYears, doc.graduation_years, doc.allowed_graduation_years);
+    if (allowedYears !== undefined) add("graduation_year", "in", asArray(allowedYears).map(numeric).filter(v => v !== null));
+    if (!out.some(item => item.key === "graduation_year")) {
+      const match = text.match(/\b(?:graduating|graduation year|batch of)\s*(?:in|is|:|=|during)?\s*(20\d{2})\b/i);
+      if (match) add("graduation_year", "in", [Number(match[1])]);
+    }
+
+    return out;
+  }
+
+  function parseFacts(doc) {
+    if (!isOfficial(doc)) return [];
+    const text = bodyOf(doc);
+    const facts = [];
+    const add = (key, value) => {
+      if (value !== null && value !== undefined && value !== "" && !(typeof value === "number" && !Number.isFinite(value))) {
+        facts.push({ key, value, docId: idOf(doc), rank: authorityRank(doc), date: first(doc.date, doc.created_at, doc.updated_at, doc.timestamp, ""), correction: doc.is_correction === true || doc.isCorrection === true || /correction|corrected|amended|revised/.test(metaOf(doc) + " " + norm(bodyOf(doc))) });
+      }
+    };
+    const nestedStudent = doc.student && typeof doc.student === "object" ? doc.student : {};
+    const structured = Object.assign({}, doc.facts || {}, doc.student_record || {}, doc.studentRecord || {}, doc.data || {}, doc.attributes || {}, doc.record_data || {}, doc.recordData || {}, doc.student_data || {}, doc.studentData || {}, nestedStudent);
+    const cgpaValue = first(structured.cgpa, structured.current_cgpa, structured.currentCgpa, structured.cumulative_gpa, structured.cumulativeGpa, structured.grade_point_average, structured.cgpa_score, doc.cgpa, doc.current_cgpa, doc.cumulative_gpa);
+    if (cgpaValue !== undefined) add("cgpa", numeric(cgpaValue));
+    if (!facts.some(item => item.key === "cgpa")) {
+      const match = text.match(/\bcgpa\b[^.;]{0,35}\b(?:corrected|updated|revised)\s+(?:to|as)\s*(\d+(?:\.\d+)?)/i) ||
+        text.match(/\b(?:corrected|updated|revised)\s+cgpa\s*(?:is|to|:|=|of)?\s*(\d+(?:\.\d+)?)/i) ||
+        text.match(/\bcgpa\b[^.;]{0,20}\bfrom\s+\d+(?:\.\d+)?\s+to\s+(\d+(?:\.\d+)?)/i) ||
+        text.match(/\bcgpa\b\s*(?:is|of|:|=)?\s*(\d+(?:\.\d+)?)/i) || text.match(/\b(\d+(?:\.\d+)?)\s*cgpa\b/i);
+      if (match) add("cgpa", Number(match[1]));
+    }
+
+    const backlogValue = first(structured.active_backlogs, structured.activeBacklogs, structured.active_backlog_count, structured.activeBacklogCount, structured.backlogs, structured.backlog_count, structured.backlogCount, doc.active_backlogs, doc.activeBacklogs, doc.active_backlog_count, doc.backlog_count);
+    if (backlogValue !== undefined) add("active_backlogs", numeric(backlogValue));
+    if (!facts.some(item => item.key === "active_backlogs")) {
+      if (/\b(?:no|zero|0)\s+(?:current\s+)?active\s+backlogs?\b|\bno\s+backlogs?\b|\bbacklogs?\s+(?:are|is)\s+cleared\b/i.test(text)) add("active_backlogs", 0);
+      else {
+        const match = text.match(/\b(\d+)\s+active\s+backlogs?\b/i) || text.match(/\bactive\s+backlogs?\s*(?:are|is|:|=)?\s*(\d+)\b/i) || text.match(/\b(?:active\s+)?backlog\s+count\s*(?:is|:|=)?\s*(\d+)\b/i) || text.match(/\bbacklogs?\s*(?:are|is|:|=)\s*(\d+)\b/i);
+        if (match) add("active_backlogs", Number(match[1]));
+      }
+    }
+
+    const branchValue = first(structured.branch, structured.branch_name, structured.branchName, structured.department, doc.branch, doc.branch_name, doc.department);
+    if (branchValue !== undefined) add("branch", norm(branchValue));
+    if (!facts.some(item => item.key === "branch")) {
+      const match = text.match(/\bbranch\s*(?:is|:|=)\s*([A-Za-z][A-Za-z &/.-]{1,55}?)(?:\s*(?:,|;|\.|\bwith\b|\bgraduat|\bcgpa\b|\broll\b)|$)/i);
+      if (match) add("branch", norm(match[1]));
+    }
+
+    const yearValue = first(structured.graduation_year, structured.graduationYear, structured.grad_year, structured.expected_graduation_year, structured.expectedGraduationYear, doc.graduation_year, doc.grad_year, doc.expected_graduation_year);
+    if (yearValue !== undefined) add("graduation_year", numeric(yearValue));
+    if (!facts.some(item => item.key === "graduation_year")) {
+      const match = text.match(/\b(?:graduat(?:e|es|ing)|graduation year|batch of)\s*(?:in|is|:|=|during)?\s*(20\d{2})\b/i);
+      if (match) add("graduation_year", Number(match[1]));
+    }
+    return facts.filter(item => item.value !== null);
+  }
+
+  function explicitStudentName(doc) {
+    const studentObject = doc.student && typeof doc.student === "object" ? doc.student : {};
+    const candidateObject = doc.candidate && typeof doc.candidate === "object" ? doc.candidate : {};
+    return first(doc.student_name, doc.studentName, typeof doc.student === "string" ? doc.student : undefined, doc.candidate_name, typeof doc.candidate === "string" ? doc.candidate : undefined, doc.person_name, studentObject.name, studentObject.full_name, candidateObject.name);
+  }
+
+  function matchesTarget(doc, target) {
+    if (!target) return true;
+    const explicit = explicitStudentName(doc);
+    if (explicit) {
+      const name = norm(explicit);
+      return name === target || name.startsWith(target + " ") || target.startsWith(name + " ");
+    }
+    const text = norm(bodyOf(doc));
+    return text.includes(target);
+  }
+
+  function resolveFacts(facts, superseded) {
+    const grouped = Object.fromEntries(CRITERIA.map(key => [key, []]));
+    for (const fact of facts) {
+      if (!superseded.has(fact.docId) && grouped[fact.key]) grouped[fact.key].push(fact);
+    }
+    const resolved = {};
+    for (const key of CRITERIA) {
+      let items = grouped[key];
+      if (!items.length) { resolved[key] = { status: "missing", facts: [] }; continue; }
+      const corrections = items.filter(item => item.correction);
+      if (corrections.length && Math.max(...corrections.map(item => item.rank)) >= Math.max(...items.map(item => item.rank))) items = corrections;
+      const topRank = Math.max(...items.map(item => item.rank));
+      const top = items.filter(item => item.rank === topRank);
+      const uniqueValues = new Map(top.map(item => [JSON.stringify(item.value), item]));
+      if (uniqueValues.size > 1) {
+        resolved[key] = { status: "conflict", facts: top };
+      } else {
+        const chosen = top.sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+        resolved[key] = { status: "known", facts: [chosen], value: chosen.value };
+      }
+    }
+    return resolved;
+  }
+
+  function canonicalBranch(value) {
+    const normalized = norm(value).replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+    const aliases = {
+      cse: "computer science and engineering", cs: "computer science", it: "information technology",
+      ece: "electronics and communication engineering", cce: "computer and communication engineering",
+      ee: "electrical engineering", me: "mechanical engineering", extc: "electronics and telecommunication engineering"
+    };
+    return aliases[normalized] || normalized;
+  }
+
+  function compare(condition, fact) {
+    if (condition.key === "cgpa") return fact >= condition.value;
+    if (condition.key === "active_backlogs") return fact <= condition.value;
+    if (condition.key === "branch") return asArray(condition.value).some(value => canonicalBranch(value) === canonicalBranch(fact));
+    if (condition.key === "graduation_year") return asArray(condition.value).some(value => Number(value) === Number(fact));
+    return null;
+  }
+
+  function chooseEvidence(items, fallbackIds = []) {
+    const ids = [];
+    for (const item of [...items, ...fallbackIds.map(id => ({ id }))]) {
+      const id = clean(typeof item === "string" ? item : item && (item.id || item.policyId || item.docId));
+      if (id && !ids.includes(id)) ids.push(id);
+      if (ids.length === 5) break;
+    }
+    return ids;
+  }
+
+  function policyMatchesQuestion(doc, question) {
+    const q = clean(question);
+    const match = q.match(/\bfor\s+(?:the\s+)?([A-Z][A-Za-z0-9&.-]+)\s+(?:campus\s+)?(?:placement\s+)?drive\b/i);
+    if (!match) return true;
+    const company = norm(match[1]);
+    const explicit = first(doc.company, doc.organization, doc.employer, doc.drive_name, doc.driveName);
+    const haystack = norm([bodyOf(doc), explicit].filter(Boolean).join(" "));
+    return haystack.includes(company);
+  }
+
+  function evaluate(input) {
+    const documents = asArray(input && input.documents).filter(doc => doc && typeof doc === "object" && idOf(doc));
+    const question = clean(input && input.question);
+    const questionTarget = targetFromQuestion(question);
+    const candidateNames = [...new Set(documents.filter(doc => !isPolicy(doc) && isOfficial(doc)).map(explicitStudentName).filter(Boolean).map(norm))];
+    const ambiguousCandidate = !questionTarget && candidateNames.length > 1;
+    const target = questionTarget || (candidateNames.length === 1 ? candidateNames[0] : "");
+    const knownIds = new Set(documents.map(idOf));
+    const superseded = supersessionMap(documents);
+    const policyCandidates = documents.filter(doc => isPolicy(doc) && !superseded.has(idOf(doc)) && policyMatchesQuestion(doc, question));
+    const policiesAll = policyCandidates.filter(isTrustedPolicy);
+    const finalPolicies = policiesAll.filter(doc => !isDraft(doc));
+    const policies = finalPolicies.length ? finalPolicies : policyCandidates.filter(isDraft);
+    const draftOnlyPolicy = policies.length > 0 && policies.every(isDraft);
+    const activePolicyIds = new Set(policies.map(idOf));
+    const excluded = documents.filter(doc => superseded.has(idOf(doc)) || (isPolicy(doc) && !activePolicyIds.has(idOf(doc))) || (!isOfficial(doc) && !isPolicy(doc))).map(doc => idOf(doc));
+
+    const parsed = policies.flatMap(parsePolicy);
+    const conditions = [];
+    const policyConflicts = [];
+    for (const key of CRITERIA) {
+      const entries = parsed.filter(item => item.key === key);
+      if (!entries.length) continue;
+      const bestRank = Math.max(...entries.map(item => item.rank));
+      const best = entries.filter(item => item.rank === bestRank);
+      const unique = new Map(best.map(item => [JSON.stringify([item.operator, item.value]), item]));
+      if (unique.size > 1) policyConflicts.push({ key, entries: best });
+      else conditions.push(best[0]);
+    }
+
+    const facts = ambiguousCandidate ? [] : documents.filter(doc => !isPolicy(doc) && matchesTarget(doc, target)).flatMap(parseFacts);
+    const resolved = resolveFacts(facts, superseded);
+    const checks = conditions.map(condition => {
+      const fact = resolved[condition.key];
+      if (!fact || fact.status === "missing") return { key: condition.key, status: "missing", policyId: condition.policyId };
+      if (fact.status === "conflict") return { key: condition.key, status: "conflict", policyId: condition.policyId, evidence: fact.facts.map(item => item.docId) };
+      const passed = compare(condition, fact.value);
+      return { key: condition.key, status: passed ? "pass" : "fail", policyId: condition.policyId, factId: fact.facts[0].docId, actual: fact.value, required: condition.value };
+    });
+
+    let decision = "insufficient_info";
+    let evidence = [];
+    let summary = "The packet does not contain enough authoritative, non-conflicting evidence to prove eligibility.";
+
+    const provenFailure = checks.find(check => check.status === "fail");
+    if (provenFailure) {
+      decision = "ineligible";
+      evidence = chooseEvidence([provenFailure.policyId, provenFailure.factId]);
+      summary = `${provenFailure.key.replace(/_/g, " ")} fails the active policy requirement. One proven disqualifier is sufficient to rule the candidate out.`;
+    } else if (!policies.length || draftOnlyPolicy || !conditions.length || policyConflicts.length || checks.some(check => check.status === "missing" || check.status === "conflict")) {
+      const candidateIds = [];
+      if (policyConflicts.length) {
+        for (const conflict of policyConflicts) candidateIds.push(...conflict.entries.map(item => item.policyId));
+      } else {
+        for (const check of checks) {
+          if (check.status === "conflict") candidateIds.push(check.policyId, ...(check.evidence || []));
+          else if (check.status === "missing") candidateIds.push(check.policyId);
+        }
+      }
+      if (!candidateIds.length) {
+        const fallback = policies[0] || documents.find(doc => isOfficial(doc)) || documents[0];
+        if (fallback) candidateIds.push(idOf(fallback));
+      }
+      evidence = chooseEvidence(candidateIds);
+      if (policyConflicts.length) summary = "The active policy packet contains conflicting requirements of equal authority.";
+      else if (!policies.length) summary = "No authoritative placement policy for the requested drive could be established from the supplied packet.";
+      else if (draftOnlyPolicy) summary = "Only a draft policy is available. A draft cannot establish the active eligibility requirements.";
+      else if (ambiguousCandidate) summary = "The question does not identify one candidate, and the packet contains official records for multiple students.";
+      else if (!conditions.length) summary = "The active policy was found, but its eligibility requirements could not be interpreted safely.";
+      else if (checks.some(check => check.status === "conflict")) summary = "Official records of equal authority conflict on a required fact. No version was selected without an explicit correction.";
+      else summary = "At least one required official fact is missing. A requester statement cannot replace the missing record.";
+    } else if (checks.length && checks.every(check => check.status === "pass")) {
+      const requiredEvidence = checks.flatMap(check => [check.policyId, check.factId]);
+      const minimalIds = [...new Set(requiredEvidence.filter(Boolean))];
+      if (minimalIds.length > 5) {
+        decision = "insufficient_info";
+        evidence = chooseEvidence(minimalIds);
+        summary = "The decision would require more than five distinct citations, so the evidence limit prevents a valid proof.";
+      } else {
+        decision = "eligible";
+        evidence = chooseEvidence(minimalIds);
+        summary = "Every recognized requirement in the active policy is satisfied by authoritative student records.";
+      }
+    }
+
+    evidence = evidence.filter(id => knownIds.has(id)).slice(0, 5);
+    if (!evidence.length && documents.length) evidence = [idOf(documents.find(doc => isPolicy(doc)) || documents[0])];
+
+    const evidenceSet = new Set(evidence);
+    const notUsed = documents.map(idOf).filter(id => !evidenceSet.has(id));
+    return {
+      case_id: clean(first(input && input.case_id, input && input.caseId, "")),
+      decision,
+      evidence,
+      summary,
+      checks,
+      excluded: [...new Set(notUsed)],
+      target: target || null,
+      policy_documents: policies.map(idOf),
+      diagnostics: {
+        received_documents: documents.length,
+        parsed_policy_conditions: conditions.length,
+        parsed_official_facts: facts.length,
+        policy_conflicts: policyConflicts.length,
+        superseded_documents: [...superseded]
+      }
+    };
+  }
+
+  return { evaluate, parsePolicy, parseFacts, isOfficial, isPolicy, isDraft, targetFromQuestion };
+});
