@@ -23,7 +23,7 @@ const baseExtras = [
   ["D27", "placement_notice", "Offer details", "Compensation details will be shared with shortlisted candidates."],
   ["D28", "student_message", "Unverified screenshot", "A screenshot claims a special CGPA exception was granted to another student.", "unverified screenshot", "unverified"],
   ["D29", "official_student_record", "Asha identity", "Asha Rao is an active student at the institute.", "student information system", "verified", "Asha Rao"],
-  ["D30", "placement_notice", "Drive reference", "Nexa campus recruitment drive reference: NX-27"]
+  ["D30", "placement_notice", "Drive reference", "Nexa campus recruitment drive reference: NX-27."]
 ];
 
 function buildCase(kind = "eligible") {
