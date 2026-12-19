@@ -25,7 +25,7 @@ test("ineligible: one proven disqualifier is sufficient", () => {
 test("missing official evidence is insufficient, not assumed true", () => {
   const result = run("missing");
   assert.equal(result.decision, "insufficient_info");
-  assert.deepEqual(result.evidence, ["D1"]);
+  assert.deepEqual(result.evidence, ["D1", "D5"]);
 });
 
 test("explicit registrar correction replaces the earlier transcript", () => {
