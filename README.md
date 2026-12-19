@@ -10,16 +10,17 @@ The production application is live at https://proofline-context-war.vercel.app. 
 
 Proofline accepts a case question and a packet of records. It identifies the active placement policy, removes drafts when a final policy exists, applies explicit official corrections, distinguishes institutional records from requester claims, evaluates supported eligibility requirements, and returns a decision with a compact citation set.
 
-The response contract is intentionally strict:
+The response contract matches the published Klymb example. The API accepts `case_id`, `question` and a `documents` array whose records use `id` and `text`.
 
 ```json
 {
+  "case_id": "CW-001",
   "decision": "eligible",
   "evidence": ["D1", "D3", "D5"]
 }
 ```
 
-The only decision values are `eligible`, `ineligible`, and `insufficient_info`. Evidence IDs are distinct, must exist in the supplied packet, and are limited to five.
+The decision values are `eligible`, `ineligible`, and `insufficient_info`. Evidence IDs are distinct, must exist in the supplied packet, and are limited to five. The evaluator ignores additional response fields.
 
 ## Product flow
 
@@ -67,20 +68,9 @@ Request:
   "case_id": "CTX-001",
   "question": "Does Asha Rao qualify for the Nexa placement drive?",
   "documents": [
-    {
-      "id": "D1",
-      "type": "placement_policy",
-      "status": "final",
-      "official": true,
-      "content": "Nexa requires a CGPA of at least 7.0 and zero active backlogs."
-    },
-    {
-      "id": "D3",
-      "type": "official_student_record",
-      "verified": true,
-      "student_name": "Asha Rao",
-      "content": "Asha Rao has a CGPA of 7.2."
-    }
+    { "id": "D1", "text": "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { "id": "D3", "text": "Official transcript, Asha: CGPA 7.2." },
+    { "id": "D5", "text": "Exam cell record, Asha: no active backlogs." }
   ]
 }
 ```
