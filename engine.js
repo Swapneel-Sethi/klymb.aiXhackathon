@@ -56,7 +56,7 @@
   }
 
   function isUntrusted(doc) {
-    return /student.?message|student.?email|email from student|customer.?message|whatsapp|chat|requester|student claim|unverified|personal email|social media|forwarded message/.test(metaOf(doc));
+    return /student.?message|student.?email|email from student|message from a senior|customer.?message|whatsapp|chat|requester|student claim|student says|unverified|personal email|social media|forwarded message/.test(metaOf(doc));
   }
 
   function isOfficial(doc) {
@@ -65,7 +65,7 @@
     if (doc.official === false || doc.verified === false || doc.is_official === false) return false;
     if (doc.official === true || doc.verified === true || doc.is_official === true) return true;
     if (typeof doc.authority_level === "number" && doc.authority_level >= 4) return true;
-    return /official|registrar|university|student information system|sis|transcript|academic record|backlog register|placement office|verified|correction|corrected|institutional|primary source/.test(meta);
+    return /official|registrar|university|student information system|sis|transcript|academic record|backlog register|exam cell|placement office|verified|correction|corrected|institutional|primary source/.test(meta);
   }
 
   function isTrustedPolicy(doc) {
@@ -362,8 +362,10 @@
           else if (check.status === "missing") {
             candidateIds.push(check.policyId);
             if (!ambiguousCandidate) {
-              const relatedClaims = documents.filter(doc => !isOfficial(doc) && !isPolicy(doc) && matchesTarget(doc, target) && mentionsCriterion(doc, check.key)).map(idOf);
-              candidateIds.push(...relatedClaims);
+              const gapRecords = documents
+                .filter(doc => !isPolicy(doc) && !superseded.has(idOf(doc)) && matchesTarget(doc, target) && mentionsCriterion(doc, check.key))
+                .map(idOf);
+              candidateIds.push(...gapRecords);
             }
           }
         }
