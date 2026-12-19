@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1512">
+  <meta name="theme-color" content="#101613">
   <meta name="description" content="Proofline checks placement eligibility and shows the minimum evidence needed to prove the answer.">
-  <title>Proofline | Placement Eligibility</title>
+  <title>Proofline | Context War</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -15,48 +15,66 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#top" aria-label="Proofline home">
-        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="brand-name">proofline<span>.</span></span>
       </a>
-      <div class="top-context">KLYMB / CONTEXT WAR</div>
-      <div class="top-status"><span class="status-dot"></span>LIVE</div>
+      <div class="top-meta">
+        <span>CONTEXT WAR</span>
+        <span class="meta-divider"></span>
+        <span>PROBLEM 01</span>
+      </div>
+      <div class="live-pill"><span class="status-dot"></span>LIVE</div>
     </header>
 
     <main id="top">
-      <section class="hero">
-        <div class="hero-kicker">PLACEMENT ELIGIBILITY</div>
-        <h1>Does this student qualify?</h1>
-        <p>Give Proofline the decision question and the records. It checks the active requirement, verifies the facts, and gives you one answer with the smallest proof.</p>
+      <section class="intro">
+        <div class="eyebrow">PLACEMENT ELIGIBILITY</div>
+        <div class="intro-row">
+          <div>
+            <h1>Does this student qualify?</h1>
+            <p>Ask the question. Proofline checks the records, applies the active requirement, and returns the answer with only the proof that matters.</p>
+          </div>
+          <div class="intro-rule">
+            <span>30</span>
+            <small>records per case</small>
+          </div>
+        </div>
       </section>
 
-      <section class="workspace" aria-label="Eligibility checker">
-        <div class="demo-row">
-          <div>
-            <span class="label">TRY A CASE</span>
-            <span class="demo-help">Five built in cases show how the decision changes when the evidence changes.</span>
-          </div>
+      <section class="checker" aria-label="Eligibility checker">
+        <div class="case-bar">
+          <div class="case-label">TRY A CASE</div>
           <div class="demo-buttons" id="case-picker">
-            <button class="demo-button active" data-case="eligible">01 Pass</button>
-            <button class="demo-button" data-case="ineligible">02 Fail</button>
-            <button class="demo-button" data-case="missing">03 Missing proof</button>
-            <button class="demo-button" data-case="corrected">04 Corrected</button>
-            <button class="demo-button" data-case="conflict">05 Conflict</button>
+            <button class="demo-button active" data-case="eligible"><span>01</span> Pass</button>
+            <button class="demo-button" data-case="ineligible"><span>02</span> Fail</button>
+            <button class="demo-button" data-case="missing"><span>03</span> Missing</button>
+            <button class="demo-button" data-case="corrected"><span>04</span> Corrected</button>
+            <button class="demo-button" data-case="conflict"><span>05</span> Conflict</button>
           </div>
         </div>
 
-        <div class="main-card">
-          <section class="input-side">
-            <div class="card-kicker">INPUT</div>
-            <h2>Question</h2>
+        <div class="decision-grid">
+          <section class="input-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">QUESTION</div>
+                <h2>What do you need to know?</h2>
+              </div>
+              <span class="step-tag">INPUT</span>
+            </div>
+
             <label class="sr-only" for="question-input">Decision question</label>
             <textarea id="question-input" rows="3" spellcheck="false">Does Asha Rao qualify for the Nexa placement drive?</textarea>
 
-            <div class="records-summary">
-              <div>
-                <span class="records-count" id="doc-count">30</span>
-                <span class="records-title">records loaded</span>
+            <div class="packet-row">
+              <div class="packet-info">
+                <span class="packet-icon" aria-hidden="true">30</span>
+                <div>
+                  <strong>Records loaded</strong>
+                  <small>The complete evidence packet is already here.</small>
+                </div>
               </div>
-              <button class="secondary-button" id="toggle-docs" type="button">View records</button>
+              <button class="text-button" id="toggle-docs" type="button">View records <span aria-hidden="true">↗</span></button>
             </div>
 
             <details class="records-panel" id="records-panel">
@@ -69,72 +87,53 @@
 
             <button class="run-button" id="run-button" type="button">
               <span>CHECK ELIGIBILITY</span>
-              <span aria-hidden="true">→</span>
+              <span class="run-arrow" aria-hidden="true">→</span>
             </button>
-            <div class="run-note"><span class="status-dot"></span><span>Checks the server API and verifies the result.</span></div>
+            <div class="run-note"><span class="status-dot"></span>Verified against the server API</div>
           </section>
 
-          <section class="result-side" aria-live="polite">
-            <div class="card-kicker">ANSWER</div>
-            <div class="answer-block">
+          <section class="answer-panel" aria-live="polite">
+            <div class="answer-topline">
+              <div class="panel-kicker">DECISION</div>
+              <span class="evidence-cap">MAX 5 PROOF RECORDS</span>
+            </div>
+
+            <div class="answer-main">
               <div class="answer-word eligible" id="decision-word">YES</div>
               <div class="answer-label" id="decision-label">ELIGIBLE</div>
               <p id="decision-summary">Asha Rao satisfies every recognized requirement in the active policy.</p>
             </div>
 
-            <div class="why-block">
-              <div class="section-title">Why</div>
+            <div class="answer-section">
+              <div class="section-heading">Why</div>
               <ul class="reason-list" id="reason-list"></ul>
             </div>
 
-            <div class="proof-block">
-              <div class="proof-head">
+            <div class="answer-section proof-section">
+              <div class="section-heading-row">
                 <div>
-                  <div class="section-title">Proof</div>
-                  <div class="proof-subtitle">Only the records needed to support the answer</div>
+                  <div class="section-heading">Proof</div>
+                  <div class="section-note">The smallest record set that supports the decision.</div>
                 </div>
-                <span class="proof-limit">MAX 5</span>
               </div>
               <div class="proof-list" id="evidence-list"></div>
             </div>
           </section>
         </div>
 
-        <div class="flow-section">
-          <div class="flow-title">How it works</div>
-          <div class="flow">
-            <div class="flow-step">
-              <span class="flow-number">01</span>
-              <strong>Question + records</strong>
-              <small>Read the complete packet</small>
-            </div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-step">
-              <span class="flow-number">02</span>
-              <strong>Verify the facts</strong>
-              <small>Use the current authoritative records</small>
-            </div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-step">
-              <span class="flow-number">03</span>
-              <strong>Check the rule</strong>
-              <small>Test every required condition</small>
-            </div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-step final">
-              <span class="flow-number">04</span>
-              <strong>Answer + proof</strong>
-              <small>YES, NO, or CANNOT DETERMINE</small>
-            </div>
-          </div>
+        <div class="principle">
+          <span class="principle-mark">01</span>
+          <span><strong>Read everything.</strong> Resolve the current rule and facts first.</span>
+          <span class="principle-line"></span>
+          <span><strong>Then prove it.</strong> Never cite more than necessary.</span>
         </div>
       </section>
     </main>
 
     <footer>
       <span>PROOFLINE</span>
-      <span>BUILT FOR KLYMB VIBE CODE HACKATHON / PROBLEM 01</span>
       <span>30 RECORDS / 5 CITATIONS MAX</span>
+      <span>BUILT FOR KLYMB VIBE CODE HACKATHON</span>
     </footer>
   </div>
 
